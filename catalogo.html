@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catálogo · Biblioteca Escolar</title>
+<meta name="theme-color" content="#2f4a3c">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="marca"><span class="puxador" aria-hidden="true"></span> Biblioteca Escolar</div>
+  <nav>
+    <span class="usuario-tag" id="nome-aluno"></span>
+    <button type="button" class="link" id="btn-sair">Sair</button>
+  </nav>
+</header>
+
+<main>
+  <div class="abas">
+    <button type="button" id="aba-acervo" class="ativo">Acervo</button>
+    <button type="button" id="aba-meus-pedidos">Meus pedidos</button>
+  </div>
+
+  <div id="mensagem" class="mensagem" hidden></div>
+
+  <section id="secao-acervo">
+    <div class="faixa-titulo">
+      <div>
+        <h1>Acervo</h1>
+        <p>Busque por título, autor ou número de chamada</p>
+      </div>
+    </div>
+
+    <div class="busca">
+      <input type="search" id="campo-busca" placeholder="Buscar livro...">
+      <select id="campo-categoria">
+        <option value="">Todas as categorias</option>
+      </select>
+      <button type="button" class="botao secundario" id="btn-buscar">Buscar</button>
+    </div>
+
+    <div id="banner-offline" class="mensagem info" hidden>
+      Você está offline — mostrando o último catálogo salvo no aparelho.
+    </div>
+
+    <div id="grade-livros" class="grade-fichas"></div>
+    <div id="vazio-acervo" class="vazio" hidden>Nenhum livro encontrado com essa busca.</div>
+  </section>
+
+  <section id="secao-meus-pedidos" hidden>
+    <div class="faixa-titulo">
+      <div>
+        <h1>Meus pedidos</h1>
+        <p>Situação dos livros que você pediu emprestado</p>
+      </div>
+    </div>
+    <div id="lista-meus-pedidos"></div>
+    <div id="vazio-pedidos" class="vazio" hidden>Você ainda não pediu nenhum livro.</div>
+  </section>
+</main>
+
+<script src="js/app.js"></script>
+<script src="js/db.js"></script>
+<script src="js/catalogo.js"></script>
+</body>
+</html>
