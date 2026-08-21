@@ -22,14 +22,22 @@ if ($metodo === 'GET') {
     // Visão geral — só o bibliotecário pode ver todos os pedidos
     exigir_admin();
     $status = trim($_GET['status'] ?? '');
+    $atrasados = !empty($_GET['atrasados']);
     $sql = 'SELECT e.*, l.titulo, l.autor, l.numero_chamada, u.nome AS aluno_nome, u.matricula, u.turma
             FROM emprestimos e
             JOIN livros l ON l.id = e.livro_id
             JOIN usuarios u ON u.id = e.usuario_id';
     $params = [];
+    $condicoes = [];
     if ($status !== '') {
-        $sql .= ' WHERE e.status = ?';
+        $condicoes[] = 'e.status = ?';
         $params[] = $status;
+    }
+    if ($atrasados) {
+        $condicoes[] = "e.status = 'emprestado' AND e.data_devolucao_prevista < CURDATE()";
+    }
+    if ($condicoes) {
+        $sql .= ' WHERE ' . implode(' AND ', $condicoes);
     }
     $sql .= ' ORDER BY e.data_pedido DESC';
     $stmt = $pdo->prepare($sql);

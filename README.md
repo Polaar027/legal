@@ -31,7 +31,8 @@ library-pwa/
    acentos (ção, é, í...) ficam corrompidos no banco.
 
 2. **Backend**: confira `api/config.php` — por padrão usa `localhost` / `root`
-   / senha vazia (padrão do XAMPP). Ajuste se o seu ambiente for diferente.
+   / senha vazia (padrão do XAMPP). Você também pode configurar por variáveis
+   de ambiente: `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS` e `APP_ORIGIN`.
 
 3. **Coloque a pasta `library-pwa`** dentro de `htdocs` (XAMPP) ou `www`
    (Laragon) e acesse `http://localhost/library-pwa/`.
@@ -55,6 +56,16 @@ Para o PWA funcionar de verdade fora do `localhost` (instalar no celular,
 funcionar offline), o site precisa estar em **HTTPS** — a maioria das
 hospedagens já oferece isso de graça (Let's Encrypt).
 
+## Migração de versões antigas
+
+Se você já tinha importado o banco antes destas melhorias, rode também:
+
+```
+mysql --default-character-set=utf8mb4 -u root -p biblioteca_escolar < sql/migrations/2026-08-21-melhorias-producao.sql
+```
+
+Isso adiciona o arquivamento de livros e índices usados nos relatórios de atraso.
+
 ## Como funciona o fluxo de empréstimo
 
 1. Aluno busca um livro no catálogo e clica em "Pedir emprestado" → cria um
@@ -69,6 +80,6 @@ hospedagens já oferece isso de graça (Let's Encrypt).
 ## Ideias pra evoluir depois
 
 - Trocar o login de aluno (nome + matrícula) por senha, se quiser mais segurança.
-- Adicionar notificação de atraso (comparar `data_devolucao_prevista` com hoje).
+- Transformar a aba de atrasados em notificação automática por e-mail/WhatsApp.
 - Upload de capa do livro (hoje o design é só texto, no estilo fichário mesmo).
 - Exportar relatório de empréstimos em CSV/PDF pro bibliotecário.
