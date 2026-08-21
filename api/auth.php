@@ -22,6 +22,8 @@ if ($metodo === 'POST' && $acao === 'login-admin') {
         responder(['erro' => 'Usuário ou senha incorretos.'], 401);
     }
 
+    session_regenerate_id(true);
+    unset($_SESSION['aluno_id'], $_SESSION['aluno_nome']);
     $_SESSION['admin_logado'] = true;
     $_SESSION['admin_usuario'] = $admin['usuario'];
     responder(['sucesso' => true, 'usuario' => $admin['usuario']]);
@@ -48,6 +50,8 @@ if ($metodo === 'POST' && $acao === 'login-aluno') {
         $aluno = ['id' => $pdo->lastInsertId(), 'nome' => $nome, 'matricula' => $matricula, 'turma' => $turma];
     }
 
+    session_regenerate_id(true);
+    unset($_SESSION['admin_logado'], $_SESSION['admin_usuario']);
     $_SESSION['aluno_id'] = $aluno['id'];
     $_SESSION['aluno_nome'] = $aluno['nome'];
     responder(['sucesso' => true, 'aluno' => $aluno]);

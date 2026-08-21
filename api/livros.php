@@ -8,7 +8,7 @@ if ($metodo === 'GET') {
     $busca = trim($_GET['busca'] ?? '');
     $categoria = trim($_GET['categoria'] ?? '');
 
-    $sql = 'SELECT * FROM livros WHERE 1=1';
+    $sql = 'SELECT * FROM livros WHERE ativo = 1';
     $params = [];
 
     if ($busca !== '') {
@@ -57,14 +57,34 @@ if ($metodo === 'PUT') {
     $id = (int)($d['id'] ?? 0);
     if ($id <= 0) responder(['erro' => 'ID do livro inválido.'], 400);
 
-    $campos = ['titulo', 'autor', 'categoria', 'numero_chamada', 'isbn', 'copias_total'];
+    $stmt = $pdo->prepare('SELECT copias_total, copias_disponiveis FROM livros WHERE id = ? AND ativo = 1');
+    $stmt->execute([$id]);
+    $atual = $stmt->fetch();
+    if (!$atual) responder(['erro' => 'Livro não encontrado.'], 404);
+
+    $camposTexto = ['titulo', 'autor', 'categoria', 'numero_chamada', 'isbn'];
     $sets = [];
     $params = [];
-    foreach ($campos as $campo) {
+    foreach ($camposTexto as $campo) {
         if (isset($d[$campo])) {
+            $valor = trim((string)$d[$campo]);
+            if ($campo !== 'isbn' && $valor === '') {
+                responder(['erro' => 'Título, autor, categoria e número de chamada não podem ficar vazios.'], 400);
+            }
             $sets[] = "{$campo} = ?";
-            $params[] = trim((string)$d[$campo]);
+            $params[] = $valor === '' && $campo === 'isbn' ? null : $valor;
         }
+    }
+    if (isset($d['copias_total'])) {
+        $novoTotal = max(1, (int)$d['copias_total']);
+        $emprestadas = (int)$atual['copias_total'] - (int)$atual['copias_disponiveis'];
+        if ($novoTotal < $emprestadas) {
+            responder(['erro' => 'O total de cópias não pode ser menor que as cópias já emprestadas/reservadas.'], 409);
+        }
+        $sets[] = 'copias_total = ?';
+        $params[] = $novoTotal;
+        $sets[] = 'copias_disponiveis = ?';
+        $params[] = $novoTotal - $emprestadas;
     }
     if (!$sets) responder(['erro' => 'Nada para atualizar.'], 400);
     $params[] = $id;
@@ -79,7 +99,13 @@ if ($metodo === 'DELETE') {
     $id = (int)($_GET['id'] ?? 0);
     if ($id <= 0) responder(['erro' => 'ID do livro inválido.'], 400);
 
-    $stmt = $pdo->prepare('DELETE FROM livros WHERE id = ?');
+    $stmt = $pdo->prepare("SELECT COUNT(*) AS total FROM emprestimos WHERE livro_id = ? AND status IN ('pendente','emprestado')");
+    $stmt->execute([$id]);
+    if ((int)$stmt->fetch()['total'] > 0) {
+        responder(['erro' => 'Não é possível arquivar um livro com pedido pendente ou empréstimo ativo.'], 409);
+    }
+
+    $stmt = $pdo->prepare('UPDATE livros SET ativo = 0 WHERE id = ?');
     $stmt->execute([$id]);
     responder(['sucesso' => true]);
 }
