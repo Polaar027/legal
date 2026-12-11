@@ -1,11 +1,23 @@
 <?php
 // api/config.php — conexão com o banco e configurações compartilhadas
-// Ajuste os 4 valores abaixo para o seu ambiente (XAMPP, host escolar, etc.)
+// Em produção, prefira variáveis de ambiente em vez de credenciais fixas.
 
-$DB_HOST = 'localhost';
-$DB_NAME = 'biblioteca_escolar';
-$DB_USER = 'root';
-$DB_PASS = '';
+$DB_HOST = getenv('DB_HOST') ?: 'localhost';
+$DB_NAME = getenv('DB_NAME') ?: 'biblioteca_escolar';
+$DB_USER = getenv('DB_USER') ?: 'root';
+$DB_PASS = getenv('DB_PASS') ?: '';
+$APP_ORIGIN = getenv('APP_ORIGIN') ?: '';
+
+$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+
+session_set_cookie_params([
+    'lifetime' => 0,
+    'path' => '/',
+    'secure' => $isHttps,
+    'httponly' => true,
+    'samesite' => 'Lax',
+]);
 
 date_default_timezone_set('America/Sao_Paulo');
 
@@ -26,9 +38,14 @@ try {
     exit;
 }
 
-// Cabeçalhos padrão pra API (JSON + CORS liberado pra uso local/PWA)
+// Cabeçalhos padrão pra API (JSON + CORS opcional para produção)
 header('Content-Type: application/json; charset=utf-8');
-header('Access-Control-Allow-Origin: *');
+if ($APP_ORIGIN !== '') {
+    header("Access-Control-Allow-Origin: {$APP_ORIGIN}");
+    header('Vary: Origin');
+} else {
+    header('Access-Control-Allow-Origin: *');
+}
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type');
 

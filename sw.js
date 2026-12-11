@@ -13,6 +13,7 @@ const ARQUIVOS_SHELL = [
   'js/admin.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
+  'icons/icon-maskable-512.png',
 ];
 
 self.addEventListener('install', (evento) => {

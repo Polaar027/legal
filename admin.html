@@ -23,6 +23,7 @@
 <main>
   <div class="abas">
     <button type="button" id="aba-pedidos" class="ativo">Pedidos pendentes</button>
+    <button type="button" id="aba-atrasos">Atrasados</button>
     <button type="button" id="aba-cadastro">Cadastrar livro</button>
     <button type="button" id="aba-acervo">Acervo</button>
   </div>
@@ -59,15 +60,35 @@
     <div id="vazio-ativos" class="vazio" hidden>Nenhum empréstimo ativo.</div>
   </section>
 
+  <!-- Empréstimos atrasados -->
+  <section id="secao-atrasos" hidden>
+    <div class="faixa-titulo">
+      <div>
+        <h1>Empréstimos atrasados</h1>
+        <p>Veja livros que passaram do prazo de devolução</p>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="tabela-pedidos">
+        <thead>
+          <tr><th>Livro</th><th>Aluno</th><th>Turma</th><th>Devolver até</th><th>Atraso</th><th>Ação</th></tr>
+        </thead>
+        <tbody id="corpo-atrasos"></tbody>
+      </table>
+    </div>
+    <div id="vazio-atrasos" class="vazio" hidden>Nenhum empréstimo atrasado.</div>
+  </section>
+
   <!-- Cadastro de livro -->
   <section id="secao-cadastro" hidden>
     <div class="faixa-titulo">
       <div>
-        <h1>Cadastrar livro</h1>
-        <p>Adicione um novo título ao acervo</p>
+        <h1 id="titulo-form-livro">Cadastrar livro</h1>
+        <p id="descricao-form-livro">Adicione um novo título ao acervo</p>
       </div>
     </div>
     <form id="form-livro" class="formulario">
+      <input type="hidden" id="livro-id" name="id">
       <div class="campo">
         <label for="livro-titulo">Título</label>
         <input id="livro-titulo" name="titulo" required>
@@ -96,7 +117,10 @@
           <input id="livro-copias" name="copias_total" type="number" min="1" value="1" required>
         </div>
       </div>
-      <button type="submit" class="botao">Carimbar novo livro</button>
+      <div class="acoes-formulario">
+        <button type="submit" class="botao" id="btn-salvar-livro">Carimbar novo livro</button>
+        <button type="button" class="botao secundario" id="btn-cancelar-edicao" hidden>Cancelar edição</button>
+      </div>
     </form>
   </section>
 

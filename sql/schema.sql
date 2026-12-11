@@ -20,9 +20,14 @@ CREATE TABLE IF NOT EXISTS livros (
   isbn VARCHAR(20) DEFAULT NULL,
   copias_total INT NOT NULL DEFAULT 1,
   copias_disponiveis INT NOT NULL DEFAULT 1,
+  ativo TINYINT(1) NOT NULL DEFAULT 1,
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_titulo (titulo),
-  INDEX idx_categoria (categoria)
+  INDEX idx_categoria (categoria),
+  INDEX idx_ativo (ativo),
+  CHECK (copias_total >= 1),
+  CHECK (copias_disponiveis >= 0),
+  CHECK (copias_disponiveis <= copias_total)
 ) ENGINE=InnoDB;
 
 -- Alunos / usuários que pegam livros emprestados
@@ -46,7 +51,10 @@ CREATE TABLE IF NOT EXISTS emprestimos (
   data_devolucao_real DATETIME DEFAULT NULL,
   FOREIGN KEY (livro_id) REFERENCES livros(id) ON DELETE CASCADE,
   FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE,
-  INDEX idx_status (status)
+  INDEX idx_status (status),
+  INDEX idx_usuario (usuario_id),
+  INDEX idx_livro (livro_id),
+  INDEX idx_status_devolucao (status, data_devolucao_prevista)
 ) ENGINE=InnoDB;
 
 -- Login simples do bibliotecário/admin (troque a senha antes de usar em produção!)

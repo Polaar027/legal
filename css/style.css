@@ -391,7 +391,9 @@ main {
   color: var(--ink-soft);
   border-bottom: 2px solid var(--ink);
 }
-.tabela-pedidos .acoes { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.tabela-pedidos .acoes, .acoes { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.texto-suave { color: var(--ink-soft); font-size: 0.8rem; }
+.acoes-formulario { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 
 .abas {
   display: flex;
